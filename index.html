@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IPT101 Final Review Quiz | Modules 9-11</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg-eye: #eef2e8;
+      --card-bg: #ffffff;
+      --text-main: #2c332c;
+      --text-muted: #5a635a;
+      --accent-green: #2e7d32;
+      --accent-green-light: #d4edda;
+      --accent-green-border: #b9dfc1;
+      --accent-red: #c62828;
+      --accent-red-light: #ffebee;
+      --accent-red-border: #ef9a9a;
+      --btn-hover: #e0e7d8;
+      --shadow-soft: 0 4px 12px rgba(44, 51, 44, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      background-color: var(--bg-eye);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+      padding-bottom: 120px;
+    }
+    .quiz-header {
+      background: linear-gradient(135deg, #1b5e20, #388e3c);
+      color: white;
+      padding: 2.5rem 1rem 2rem;
+      margin-bottom: 2rem;
+      text-align: center;
+      border-radius: 0 0 1.5rem 1.5rem;
+      box-shadow: var(--shadow-soft);
+    }
+    .quiz-header h1 { font-weight: 700; margin-bottom: 0.5rem; }
+    .quiz-header p { opacity: 0.9; margin-bottom: 0; font-size: 1.1rem; }
+
+    .question-card {
+      background: var(--card-bg);
+      border-radius: 1rem;
+      box-shadow: var(--shadow-soft);
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .question-card:hover { transform: translateY(-2px); }
+    .q-number {
+      display: inline-block;
+      background: var(--accent-green);
+      color: white;
+      font-weight: 700;
+      padding: 0.25rem 0.75rem;
+      border-radius: 0.5rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.9rem;
+    }
+    .q-text { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; }
+
+    .options-grid { display: grid; gap: 0.75rem; margin-bottom: 1rem; }
+    .option-btn {
+      background: #f8faf7;
+      border: 2px solid #d1d9c8;
+      border-radius: 0.75rem;
+      padding: 1rem 1.25rem;
+      text-align: left;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text-main);
+      transition: all 0.2s ease;
+      position: relative;
+    }
+    .option-btn:hover:not(.disabled) {
+      background: var(--btn-hover);
+      border-color: var(--accent-green);
+    }
+    .option-btn.selected {
+      background: #e3f2fd;
+      border-color: #1976d2;
+      font-weight: 600;
+    }
+    .option-btn.correct {
+      background: var(--accent-green-light) !important;
+      border-color: var(--accent-green) !important;
+      color: var(--accent-green);
+      font-weight: 600;
+    }
+    .option-btn.correct::after {
+      content: "✓ Correct";
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.8rem;
+      background: var(--accent-green);
+      color: white;
+      padding: 0.2rem 0.5rem;
+      border-radius: 0.3rem;
+    }
+    .option-btn.wrong {
+      background: var(--accent-red-light) !important;
+      border-color: var(--accent-red) !important;
+      color: var(--accent-red);
+      font-weight: 600;
+    }
+    .option-btn.wrong::after {
+      content: "✗ Your Answer";
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.8rem;
+      background: var(--accent-red);
+      color: white;
+      padding: 0.2rem 0.5rem;
+      border-radius: 0.3rem;
+    }
+    .option-btn.disabled { cursor: default; opacity: 0.95; }
+
+    .explanation-box {
+      display: none;
+      margin-top: 1rem;
+      padding: 1.25rem;
+      background: #f0f4f0;
+      border-left: 5px solid var(--accent-green);
+      border-radius: 0 0.75rem 0.75rem 0;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      animation: fadeIn 0.4s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .score-panel {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: white;
+      padding: 1.5rem 2.5rem;
+      border-radius: 1.5rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+      text-align: center;
+      display: none;
+      z-index: 1000;
+      min-width: 320px;
+      border: 2px solid var(--accent-green-border);
+    }
+    .score-value { font-size: 2.5rem; font-weight: 800; color: var(--accent-green); margin: 0.5rem 0; }
+    .btn-submit {
+      background: var(--accent-green);
+      color: white;
+      font-weight: 700;
+      padding: 0.85rem 2.5rem;
+      border-radius: 2rem;
+      font-size: 1.1rem;
+      border: none;
+      transition: all 0.2s ease;
+    }
+    .btn-submit:hover { background: #1b5e20; transform: translateY(-2px); }
+    .btn-submit:disabled { background: #9e9e9e; cursor: not-allowed; transform: none; }
+    .btn-retake {
+      background: transparent;
+      color: var(--accent-green);
+      border: 2px solid var(--accent-green);
+      font-weight: 700;
+      padding: 0.65rem 2rem;
+      border-radius: 2rem;
+      margin-top: 0.75rem;
+      transition: all 0.2s ease;
+    }
+    .btn-retake:hover { background: var(--accent-green-light); }
+  </style>
+</head>
+<body>
+
+  <header class="quiz-header">
+    <h1>IPT101 Final Review Quiz</h1>
+    <p>Modules 9–11: WindowBuilder • File Handling • Exception Handling</p>
+  </header>
+
+  <main class="container">
+    <form id="quizForm">
+      <div id="questionsContainer"></div>
+      <div class="text-center my-4">
+        <button type="button" id="submitBtn" class="btn-submit px-5">Submit Quiz</button>
+      </div>
+    </form>
+  </main>
+
+  <div class="score-panel" id="scorePanel">
+    <h5 class="text-muted mb-1">Your Final Score</h5>
+    <div class="score-value" id="scoreDisplay">0 / 50</div>
+    <p class="mb-3 text-muted">Review the explanations above to reinforce key concepts.</p>
+    <button id="retakeBtn" class="btn-retake">Retake Quiz</button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const quizData = [
+      {q:"When developing a Java GUI application using WindowBuilder in Eclipse, which of the following best explains the primary advantage of utilizing the Design Mode over manually coding Swing components?",options:["It automatically optimizes the JVM memory allocation for UI rendering.","It provides a visual drag-and-drop canvas that auto-generates syntactically correct layout and component initialization code.","It compiles the Java bytecode faster by bypassing the standard Java compiler.","It replaces the need for the main method by directly executing the GUI thread."],correct:1,explanation:"Design Mode eliminates manual boilerplate by mapping visual actions directly to Java code. It doesn't optimize JVM memory, bypass compilation, or replace main(). Its core value is bidirectional sync: drag components → clean code is written instantly."},
+      {q:"In WindowBuilder, when you notice setLayout(null) on the content pane, what is the direct consequence of this layout manager choice?",options:["Components automatically resize and reflow based on window dimensions.","Components must be explicitly positioned and sized using absolute coordinates via setBounds().","The layout defaults to BorderLayout if no constraints are provided.","Components stack vertically with uniform padding, ignoring manual positioning."],correct:1,explanation:"null layout disables Java's dynamic layout managers. You MUST manually set x, y, width, and height for every component. Layout managers like BorderLayout handle responsive resizing; null layout removes that automation entirely."},
+      {q:"During the installation of the WindowBuilder plugin in Eclipse, which sequence correctly enables Swing Designer functionality?",options:["Help > Install New Software > Search WindowBuilder > Select SWT Designer > Finish > Restart","Window > Preferences > Plugins > Search WindowBuilder > Enable Swing > Apply","Help > Eclipse Marketplace > Search WindowBuilder > Click Install > Select Swing Designer > Next > Restart Eclipse","File > New > Other > WindowBuilder > Download Plugin > Restart > Select JFrame"],correct:2,explanation:"The official method uses Help > Eclipse Marketplace. It fetches the latest compatible version, resolves dependencies, and requires a restart to register the Swing Designer perspective in Eclipse's UI."},
+      {q:"When attaching an ActionListener to a JButton for login validation, which code correctly retrieves input and compares it securely?",options:["String user = textFieldUsername.getText(); if (user == \"admin\") { ... }","String user = textFieldUsername.toString(); if (user.equals(\"admin\")) { ... }","String user = textFieldUsername.getText(); if (user.equals(\"admin\")) { ... }","String user = (String) textFieldUsername; if (user.equals(\"admin\")) { ... }"],correct:2,explanation:"getText() extracts the string value. equals() compares content. == compares memory references, toString() returns object identity, and casting JTextField to String throws ClassCastException. Always use getText() + equals() for strings."},
+      {q:"If you change the text property of a JLabel in WindowBuilder's Design Mode, what happens behind the scenes?",options:["The editor recompiles the project and reloads the GUI.","WindowBuilder dynamically updates the corresponding setText() or constructor parameter in Source Mode.","The change is stored in an external XML file loaded at runtime.","The modification only affects the preview and is discarded unless manually typed."],correct:1,explanation:"WindowBuilder maintains live synchronization. UI property edits directly modify the underlying Java source (constructors or setters), ensuring Design and Source views remain perfectly aligned without external configs."},
+      {q:"Why does WindowBuilder wrap components inside getContentPane().add() instead of calling add() directly on JFrame?",options:["JFrame lacks an add() method, making getContentPane() mandatory.","It follows Swing's layered architecture where JFrame delegates child management to its content pane for proper layout control.","It prevents memory leaks by isolating UI components from the main thread.","It enables automatic database binding for each component."],correct:1,explanation:"JFrame is a top-level container that routes children through JRootPane > JLayeredPane > contentPane. Explicitly using getContentPane() follows Swing's architectural standard for predictable layering and layout delegation."},
+      {q:"What is the primary role of setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE) in a generated WindowBuilder constructor?",options:["Clears all text fields and resets the GUI on close.","Ensures the JVM terminates when the main application window is closed.","Hides the window and moves it to the system tray without exiting.","Prevents window resizing or dragging by the user."],correct:1,explanation:"Without this, closing the window only hides it while the JVM runs silently in the background. EXIT_ON_CLOSE triggers System.exit(0), ensuring clean application shutdown when the main window closes."},
+      {q:"If you manually modify layout code in Source Mode and switch back to Design Mode, what happens?",options:["Design Mode ignores changes and reverts to the last saved state.","WindowBuilder parses the modified code and updates the visual canvas, provided syntax remains valid.","The plugin throws a compilation error and disables Design view.","Manual edits are stored in a separate branch requiring a merge."],correct:1,explanation:"WindowBuilder includes a Java parser that reconstructs the component tree from Source Mode. Valid Swing code translates accurately to the visual canvas, maintaining bidirectional editability."},
+      {q:"What is the purpose of the ActionEvent parameter in actionPerformed(ActionEvent e)?",options:["It contains mouse coordinates of the click.","It represents the triggering component and allows retrieval via e.getSource().","It automatically closes the window after method execution.","It converts the click into a keyboard event for accessibility."],correct:1,explanation:"ActionEvent carries event context. e.getSource() returns the exact UI component that fired the action, enabling shared handlers to differentiate between multiple buttons or inputs safely."},
+      {q:"After validating login credentials, which class/method combination displays a modal feedback message?",options:["System.out.println()","JOptionPane.showMessageDialog(null, \"Message\")","JFrame.setTitle(\"Message\")","JButton.setText(\"Message\")"],correct:1,explanation:"JOptionPane is Swing's standard dialog utility. showMessageDialog() creates a modal popup that blocks UI interaction until dismissed, making it ideal for immediate user feedback like login results."},
+      {q:"WindowBuilder supports both Swing and SWT. What is their key architectural difference?",options:["Swing uses native OS widgets, while SWT uses Java’s drawing routines.","Swing is a lightweight, pure Java framework simulating native look-and-feel, while SWT wraps native OS widgets for closer integration.","SWT is deprecated and Windows-only, while Swing is cross-platform.","Swing requires external JARs, while SWT is built into the JDK."],correct:1,explanation:"Swing draws components via Java2D (lightweight/portable). SWT uses JNI to call native OS toolkits (native feel/performance but platform-dependent). This dictates cross-platform deployment strategies."},
+      {q:"When dragging a JButton onto the canvas, which method chain correctly reflects positioning and adding to the content pane?",options:["btn.setBounds(x, y, w, h); getContentPane().add(btn);","getContentPane().add(btn); btn.setBounds(x, y, w, h); getContentPane().validate();","btn.add(getContentPane()); btn.setBounds(x, y, w, h);","getContentPane().setLayout(btn); btn.setBounds(x, y, w, h);"],correct:0,explanation:"In null layout, components MUST be sized/positioned BEFORE attachment. setBounds() defines coordinates first, then getContentPane().add() inserts it into the UI hierarchy for rendering."},
+      {q:"If you delete a component from Design canvas but leave its variable declaration in Source code, what happens?",options:["Program runs normally, but component appears invisible.","Compiler reports an error because the variable is declared but not instantiated/used properly.","WindowBuilder auto-regenerates the missing component.","JVM throws NullPointerException only at render time."],correct:1,explanation:"Java enforces variable initialization. Removing the visual component breaks the new JButton() line, causing a compile-time 'variable might not have been initialized' error until fixed."},
+      {q:"Which Eclipse menu path correctly accesses the WindowBuilder plugin repository?",options:["File > Import > Plugin Development > Eclipse Marketplace","Help > Eclipse Marketplace","Window > Show View > Other > WindowBuilder","Run > External Tools > Plugin Installer"],correct:1,explanation:"Help > Eclipse Marketplace is Eclipse's official plugin discovery hub. It connects to the online repository, handles dependency resolution, and manages installation/restart cycles."},
+      {q:"Right-clicking a component and selecting 'Add Event Handler > Action > actionPerformed' generates which interface implementation?",options:["MouseListener","KeyListener","ActionListener","FocusListener"],correct:2,explanation:"ActionListener is the standard interface for button clicks, menu selections, and Enter-key presses in text fields. WindowBuilder auto-generates the anonymous class or lambda implementation."},
+      {q:"Why is user.equals(\"admin\") preferred over == for comparing retrieved text strings?",options:["== compares string lengths, while .equals() compares character sequences.","== checks reference equality (memory address), while .equals() checks value/content equality.","== only works with primitives, while .equals() is mandatory for GUI components.",".equals() is faster and bypasses JVM security checks."],correct:1,explanation:"In Java, == compares object references. Two identical strings may reside at different memory addresses. .equals() compares actual character content, making it safe for user input validation."},
+      {q:"In the sample login code, setBounds(100, 100, 300, 200) uses four parameters. What do they represent in order?",options:["Width, Height, X-coordinate, Y-coordinate","X-coordinate, Y-coordinate, Width, Height","Padding, Margin, Width, Height","X-coordinate, Width, Y-coordinate, Height"],correct:1,explanation:"Swing follows Cartesian coordinates: x (horizontal position), y (vertical position), then width and height. This defines the component's exact screen placement and dimensions."},
+      {q:"What is the actual primary function of Java's File class?",options:["Reads text data line-by-line using optimized buffering.","Represents file/directory pathnames abstractly, enabling metadata inspection and filesystem operations without handling content I/O.","Compresses files into ZIP archives for efficient storage.","Establishes network sockets for remote file access."],correct:1,explanation:"File is a pathname abstraction. It handles existence checks, permissions, creation, deletion, and metadata (size, name, modification). Actual reading/writing requires FileReader, FileWriter, Scanner, etc."},
+      {q:"When executing File myFile = new File(\"example.txt\"); myFile.createNewFile();, which scenario causes createNewFile() to return false without throwing an exception?",options:["The specified directory path does not exist.","The file already exists in the specified location.","The program lacks write permissions to the directory.","The filename contains special characters."],correct:1,explanation:"createNewFile() atomically creates a file ONLY if it doesn't exist. If it already exists, it safely returns false. Missing directories or permission issues throw IOException."},
+      {q:"Wrapping FileReader with BufferedReader significantly improves performance. What mechanism enables this?",options:["Converts character streams into binary streams for faster disk access.","Reads large chunks of data into an internal memory buffer, reducing direct I/O calls to the filesystem.","Automatically encrypts file content during read operations.","Uses multithreading to read multiple files simultaneously."],correct:1,explanation:"Buffering batches disk reads. Instead of fetching one character per call, BufferedReader fetches a block (e.g., 8KB), serving subsequent reads from RAM. This drastically reduces OS-level I/O overhead."},
+      {q:"How do you modify FileWriter instantiation to append data instead of overwriting?",options:["new FileWriter(\"file.txt\", \"append\")","new FileWriter(\"file.txt\", true)","new FileWriter(\"file.txt\").append()","new BufferedWriter(\"file.txt\", true)"],correct:1,explanation:"The constructor FileWriter(String, boolean) uses true to enable append mode. This moves the write cursor to EOF before writing, preserving existing data without manual seeking."},
+      {q:"What capability distinguishes Scanner from BufferedReader when processing structured text files?",options:["Scanner automatically handles character encoding conversion.","Scanner can parse primitive data types and tokens using delimiters and regular expressions.","Scanner provides built-in encryption for sensitive data.","Scanner reads files faster than BufferedReader due to native OS integration."],correct:1,explanation:"Scanner is a tokenizer. It splits input by whitespace/patterns and parses nextInt(), nextDouble(), etc. BufferedReader only reads raw strings/lines, requiring manual parsing for structured data."},
+      {q:"What is the effect of enabling auto-flush during PrintWriter instantiation?",options:["Compresses output before writing to disk.","Forces buffered data to write immediately after every println() call.","Automatically closes the file after a single write operation.","Converts all text to uppercase before saving."],correct:1,explanation:"Auto-flush triggers flush() after every newline or println(). This ensures real-time logging or critical data isn't lost in the buffer if the program crashes unexpectedly."},
+      {q:"What happens if scanner.close() is omitted when reading a file?",options:["Program crashes immediately due to StackOverflowError.","File remains locked or underlying stream isn't released, potentially causing resource leaks.","Scanner auto-closes after garbage collection.","JVM throws FileNotFoundException at runtime."],correct:1,explanation:"Unclosed streams hold OS file handles. Over time, this exhausts file descriptors, causing Too many open files errors. Always close or use try-with-resources to guarantee cleanup."},
+      {q:"Which exception must be handled when attempting to read a non-existent file using new Scanner(File)?",options:["IOException","NullPointerException","FileNotFoundException","ArrayIndexOutOfBoundsException"],correct:2,explanation:"FileNotFoundException is a checked exception extending IOException. The compiler enforces handling it via try-catch or throws because missing files are a common, recoverable I/O scenario."},
+      {q:"When reading line-by-line with BufferedReader, what does readLine() return at EOF?",options:["An empty string \"\"","0","null","-1"],correct:2,explanation:"readLine() returns null at EOF. Empty lines return \"\". This design cleanly separates 'no more data' from 'empty line' in text processing loops."},
+      {q:"Which File class method retrieves file size in bytes before reading contents?",options:["myFile.getSize()","myFile.length()","myFile.bytes()","myFile.measure()"],correct:1,explanation:"File.length() returns size in bytes. It returns 0L for directories or non-existent files, and long type supports files >2GB without overflow."},
+      {q:"Which method does BufferedWriter provide for platform-independent line breaks?",options:["writeLine()","newLine()","breakLine()","println()"],correct:1,explanation:"newLine() writes the OS-specific line separator (\\n on Unix, \\r\\n on Windows). This ensures cross-platform compatibility, unlike hardcoding \\n."},
+      {q:"Why place reader.close()/writer.close() inside finally or use try-with-resources?",options:["Ensures file encryption before closure.","Guarantees system resources are released even if an exception occurs.","Prevents OS file deletion.","Auto-flushes data only if file size exceeds 1MB."],correct:1,explanation:"finally executes regardless of exceptions. Without it, a crash inside try skips close(), leaking handles. Try-with-resources automates this safely and concisely."},
+      {q:"If FileReader is used without handling IOException, what will the compiler do?",options:["Allow compilation but crash at runtime.","Throw compile-time error because IOException is a checked exception that must be handled or declared.","Auto-generate try-catch in bytecode.","Ignore error and continue with null data."],correct:1,explanation:"Java's checked exception system enforces compile-time safety. IOException MUST be caught or declared with throws, preventing unhandled I/O failures at runtime."},
+      {q:"Which method safely checks if Scanner's next token is an integer before reading?",options:["scanner.hasInteger()","scanner.hasNextInt()","scanner.nextInt()","scanner.validate()"],correct:1,explanation:"hasNextInt() performs lookahead validation. If true, nextInt() safely parses it. If false, you can skip or handle malformed input without crashing on InputMismatchException."},
+      {q:"What's the primary difference between character streams (FileReader) and byte streams (FileInputStream)?",options:["Character streams handle 16-bit Unicode text, while byte streams handle raw 8-bit binary data.","Character streams are faster for images, byte streams slower.","Byte streams auto-handle text encoding, character streams don't.","No difference; they're interchangeable."],correct:0,explanation:"Character streams decode/encode using charset rules (UTF-8, ASCII). Byte streams read raw bytes, ideal for images, audio, or binary protocols where text decoding would corrupt data."},
+      {q:"Which File class method permanently removes a file/directory, returning boolean success/failure?",options:["myFile.remove()","myFile.erase()","myFile.delete()","myFile.clear()"],correct:2,explanation:"File.delete() requests OS deletion. Returns true on success, false if locked, missing, or directory is non-empty. Does NOT throw exceptions."},
+      {q:"If you write with PrintWriter but forget close()/flush(), what's the likely outcome?",options:["Data immediately visible in file.","Data may remain in buffer and never write to disk, causing partial/empty file.","JVM throws BufferOverflowException.","OS locks file permanently."],correct:1,explanation:"PrintWriter buffers output for efficiency. Without close()/flush(), data sits in RAM. Program termination may drop it, causing silent data loss."},
+      {q:"In Java's exception hierarchy, which category indicates severe JVM/environmental failure not meant for app recovery?",options:["Checked Exceptions","Unchecked Exceptions","Errors","Runtime Warnings"],correct:2,explanation:"Error subclasses (OutOfMemoryError, StackOverflowError) represent JVM-level failures. They bypass normal handling and usually require restarting the app or fixing infrastructure."},
+      {q:"What distinguishes a checked exception from an unchecked exception?",options:["Checked occur at runtime, unchecked at compile-time.","Checked must be handled with try-catch or declared with throws; unchecked don't require mandatory handling.","Unchecked always relate to I/O; checked to arithmetic.","Checked can be ignored by compiler; unchecked halt compilation."],correct:1,explanation:"Checked exceptions (Exception but not RuntimeException) are contractually enforced by compiler. Unchecked (RuntimeException & Error) indicate programming bugs and are optional to handle."},
+      {q:"If an exception is thrown in try and caught in catch, what's the execution flow?",options:["try stops, catch executes, finally skipped.","try stops, catch executes, finally executes regardless.","Program terminates immediately after catch.","finally executes first, then try, then catch."],correct:1,explanation:"finally is guaranteed to run after try/catch, even on exceptions, returns, or crashes. It's reserved for critical cleanup operations."},
+      {q:"Why must specific exceptions be listed before general ones like Exception in multiple catch blocks?",options:["JVM auto-reorders them during compilation.","Java's exception matching is sequential; placing general first catches all subsequent, causing unreachable code errors.","Specific exceptions require more memory.","General exceptions can't catch arithmetic/array errors."],correct:1,explanation:"Catch blocks evaluate top-down. catch(Exception e) matches everything. Placing it first makes subsequent catches syntactically unreachable, violating Java compilation rules."},
+      {q:"What's the functional difference between throw and throws?",options:["throw declares exceptions in signature; throws manually triggers instance.","throw explicitly instantiates/triggers exception; throws declares in signature that method may propagate exceptions.","throw handles checked; throws handles unchecked.","throws is deprecated and replaced by try-catch."],correct:1,explanation:"throw new Exception() actively raises exception at runtime. throws IOException in method header declares potential propagation, shifting handling responsibility to the caller."},
+      {q:"In the voting example, throw new ArithmeticException(\"Not eligible\") executes. What happens immediately after?",options:["Program continues to next line in method.","Method terminates immediately; exception propagates up call stack until caught or crashes.","Exception logs to file; execution resumes.","JVM converts to RuntimeException and ignores it."],correct:1,explanation:"throw interrupts normal flow. Control jumps to nearest matching catch up the stack. If uncaught, JVM prints stack trace and terminates."},
+      {q:"Which scenario most appropriately requires a finally block?",options:["Calculating factorial.","Closing DB connection/file stream regardless of success/failure.","Printing success message.","Validating user input format."],correct:1,explanation:"Resource cleanup MUST happen even on failure. finally guarantees execution, preventing leaks and corruption. Modern Java prefers try-with-resources for this."},
+      {q:"If try has return and finally also has return, which value returns to caller?",options:["Value from try.","Value from finally.","Compilation error occurs.","null returns."],correct:1,explanation:"finally overrides try/catch returns. If finally contains return, it replaces any prior return value, which is why returning from finally is discouraged in production code."},
+      {q:"Which line triggers ArithmeticException (unchecked)?",options:["String s = null; s.length();","int x = 10 / 0;","int[] arr = new int[5]; arr[10] = 1;","File f = new File(\"missing.txt\");"],correct:1,explanation:"Division by zero on integers throws ArithmeticException. null.length() throws NullPointerException, array bounds throws ArrayIndexOutOfBoundsException, missing files throw FileNotFoundException."},
+      {q:"When method declares public void readFile() throws IOException, what obligation does this place on caller?",options:["Caller must catch IOException or also declare throws IOException in signature.","Caller must import java.util.Scanner.","Caller cannot use try-catch.","Caller auto-handles exception without code."],correct:0,explanation:"throws propagates contract upward. Caller MUST either handle via try-catch or declare themselves, ensuring checked exceptions are never silently ignored."},
+      {q:"Which exception is classified as checked?",options:["NullPointerException","ArithmeticException","IOException","ArrayIndexOutOfBoundsException"],correct:2,explanation:"IOException extends Exception (not RuntimeException), making it checked. Others extend RuntimeException, making them unchecked programming errors."},
+      {q:"In multi-catch: try throws ArrayIndexOutOfBoundsException, catches are ordered catch(Exception), catch(ArrayIndexOutOfBoundsException). What happens?",options:["Second catch executes normally.","Code fails to compile because first catch makes second unreachable.","JVM skips both catches and terminates.","Program runs but throws runtime warning."],correct:1,explanation:"Exception is superclass. It matches first. Java compiler enforces unreachable code prevention, blocking compilation."},
+      {q:"What's primary purpose of catching exceptions instead of letting app crash?",options:["Hide programming errors.","Gracefully recover from predictable failures, log issue, maintain stability.","Bypass Java security restrictions.","Auto-fix underlying code bug."],correct:1,explanation:"Exception handling enables fault tolerance. You can log errors, show user-friendly messages, retry operations, or switch to fallback logic without abrupt termination."},
+      {q:"If try executes successfully without exceptions, which blocks run?",options:["Only try.","try and first catch.","try and finally.","All catches and finally."],correct:2,explanation:"Successful try skips all catch blocks but ALWAYS runs finally before continuing or returning."},
+      {q:"Relationship between Error and Exception in Throwable hierarchy?",options:["Exception extends Error.","Both are direct subclasses of Throwable, representing different abnormal condition categories.","Error is superclass of all unchecked exceptions.","Unrelated, reside in different packages."],correct:1,explanation:"Throwable is root. Error = JVM/system failures. Exception = application-level issues. Both inherit from Throwable but serve distinct recovery philosophies."},
+      {q:"Which pattern ensures resources close even if FileNotFoundException occurs during initialization?",options:["Place close() only in try.","Use finally block or try-with-resources syntax.","Ignore exception, proceed with null reader.","Declare throws FileNotFoundException in main."],correct:1,explanation:"finally or try-with-resources guarantees cleanup regardless of initialization success/failure, preventing resource exhaustion and file handle leaks."}
+    ];
+
+    let userAnswers = new Array(50).fill(null);
+
+    function renderQuiz() {
+      const container = document.getElementById('questionsContainer');
+      container.innerHTML = '';
+      quizData.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.innerHTML = `
+          <span class="q-number">Q${index + 1}</span>
+          <p class="q-text">${item.q}</p>
+          <div class="options-grid" id="options-${index}">
+            ${item.options.map((opt, i) => `
+              <button type="button" class="option-btn" data-index="${i}" onclick="selectOption(${index}, ${i})">
+                ${String.fromCharCode(65 + i)}. ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div class="explanation-box" id="exp-${index}">
+            <strong>💡 Explanation:</strong> ${item.explanation}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function selectOption(qIndex, optIndex) {
+      if (document.getElementById('submitBtn').disabled) return;
+      userAnswers[qIndex] = optIndex;
+      const container = document.getElementById(`options-${qIndex}`);
+      container.querySelectorAll('.option-btn').forEach(btn => {
+        btn.classList.remove('selected');
+        if (parseInt(btn.dataset.index) === optIndex) {
+          btn.classList.add('selected');
+        }
+      });
+    }
+
+    document.getElementById('submitBtn').addEventListener('click', () => {
+      let score = 0;
+      quizData.forEach((item, index) => {
+        const container = document.getElementById(`options-${index}`);
+        const buttons = container.querySelectorAll('.option-btn');
+        const userAns = userAnswers[index];
+        const correctAns = item.correct;
+
+        buttons.forEach(btn => {
+          btn.classList.add('disabled');
+          const btnIdx = parseInt(btn.dataset.index);
+          if (btnIdx === correctAns) {
+            btn.classList.add('correct');
+          }
+          if (btnIdx === userAns && userAns !== correctAns) {
+            btn.classList.add('wrong');
+          }
+        });
+
+        if (userAns === correctAns) score++;
+        document.getElementById(`exp-${index}`).style.display = 'block';
+      });
+
+      document.getElementById('scoreDisplay').textContent = `${score} / 50`;
+      document.getElementById('scorePanel').style.display = 'block';
+      document.getElementById('submitBtn').disabled = true;
+      window.scrollTo({ top: document.getElementById('questionsContainer').offsetTop, behavior: 'smooth' });
+    });
+
+    document.getElementById('retakeBtn').addEventListener('click', () => {
+      userAnswers = new Array(50).fill(null);
+      renderQuiz();
+      document.getElementById('scorePanel').style.display = 'none';
+      document.getElementById('submitBtn').disabled = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    renderQuiz();
+  </script>
+</body>
+</html>
